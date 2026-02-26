@@ -27,4 +27,13 @@
 - Session state tracks approval, feedback, and previous script
 - User can iterate until satisfied, then approve to continue
 
-**Next:** Integrate D-ID video generation and polling.
+## Step 4: D-ID Video Generation and Polling
+
+- Added `did_client.py` to wrap D-ID API for video creation and polling.
+- Updated `.env.example` with all required D-ID and app environment variables.
+- Integrated D-ID video generation into `main.py`:
+	- After script approval, calls D-ID API to create video
+	- Polls for video status and displays video when ready
+	- Shows progress indicator during polling
+
+**Next:** Enable video download in Streamlit.

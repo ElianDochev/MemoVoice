@@ -1,6 +1,7 @@
 import streamlit as st
 from prompts import PRIMARY_SYSTEM_PROMPT, REVISION_SYSTEM_PROMPT
 from ollama_client import OllamaClient
+from did_client import DIDClient
 
 st.set_page_config(page_title="LLM Script → D‑ID Video", layout="centered")
 st.title("LLM Script → D‑ID Video")
@@ -13,8 +14,15 @@ if "feedback" not in st.session_state:
     st.session_state["feedback"] = ""
 if "previous_script" not in st.session_state:
     st.session_state["previous_script"] = ""
+if "video_id" not in st.session_state:
+    st.session_state["video_id"] = ""
+if "video_url" not in st.session_state:
+    st.session_state["video_url"] = ""
+if "video_status" not in st.session_state:
+    st.session_state["video_status"] = ""
 
 ollama = OllamaClient()
+did = DIDClient()
 
 with st.form("script_form"):
     subject = st.text_input("Sujet (Subject)")
@@ -29,6 +37,9 @@ if submitted and subject.strip() and context.strip():
             st.session_state["script"] = script
             st.session_state["script_approved"] = False
             st.session_state["previous_script"] = script
+            st.session_state["video_id"] = ""
+            st.session_state["video_url"] = ""
+            st.session_state["video_status"] = ""
         except Exception as e:
             st.error(f"Erreur lors de la génération du script: {e}")
 
@@ -39,7 +50,7 @@ if st.session_state["script"]:
     if not st.session_state["script_approved"]:
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("✅ Approuver et continuer (Approve & Continue)"):
+            if st.button("✅ Approuver et générer la vidéo (Approve & Generate Video)"):
                 st.session_state["script_approved"] = True
         with col2:
             if st.button("🔁 Réviser le script (Revise Script)"):
@@ -59,3 +70,20 @@ if st.session_state["script"]:
                     st.session_state["show_feedback"] = False
                 except Exception as e:
                     st.error(f"Erreur lors de la révision du script: {e}")
+
+if st.session_state["script_approved"] and st.session_state["script"] and not st.session_state["video_url"]:
+    st.subheader("Génération de la vidéo D-ID en cours...")
+    try:
+        with st.spinner("Création de la vidéo via D-ID, cela peut prendre jusqu'à 2-3 minutes..."):
+            video_id = did.create_video(st.session_state["script"])
+            st.session_state["video_id"] = video_id
+            video_url = did.poll_video(video_id)
+            st.session_state["video_url"] = video_url
+            st.session_state["video_status"] = "done"
+    except Exception as e:
+        st.error(f"Erreur lors de la génération de la vidéo: {e}")
+        st.session_state["video_status"] = "error"
+
+if st.session_state.get("video_url"):
+    st.subheader("Vidéo générée (Generated Video)")
+    st.video(st.session_state["video_url"])
