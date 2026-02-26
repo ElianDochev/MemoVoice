@@ -1,34 +1,36 @@
 services:
   ollama-cpu:
+    image: ollama/ollama:latest
     profiles: ["cpu"]
-    build:
-      context: .
-      dockerfile: ./docker/ollama.cpu.dockerfile
+    ports: ["11435:11434"]
+    volumes: [ollama:/root/.ollama]
     environment:
-      OLLAMA_HOST: 0.0.0.0:11434
-    ports:
-      - "11435:11434"
-    volumes:
-      - ollama:/root/.ollama
-    command: ["serve"]
+      - OLLAMA_HOST=0.0.0.0:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:3b}
     networks:
-      default:
-        aliases: ["ollama"]
+      appnet:
+        aliases: [ollama]
+    healthcheck:
+      test: >
+        /bin/sh -c '
+        ollama list >/dev/null 2>&1
+        '
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
 
   ollama-gpu:
+    image: ollama/ollama:latest
     profiles: ["gpu"]
-    build:
-      context: .
-      dockerfile: ./docker/ollama.gpu.dockerfile
+    ports: ["11435:11434"]
+    volumes: [ollama:/root/.ollama]
     environment:
-      OLLAMA_HOST: 0.0.0.0:11434
-    ports:
-      - "11435:11434"
-    volumes:
-      - ollama:/root/.ollama
-    command: ["serve"]
-
-    # Compose v2+ GPU support (preferred)
+      - OLLAMA_HOST=0.0.0.0:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:3b}
+    networks:
+      appnet:
+        aliases: [ollama]
     deploy:
       resources:
         reservations:
@@ -36,34 +38,99 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
-
-    # If your setup still needs it, keep runtime; otherwise remove.
-    # runtime: nvidia
-
     healthcheck:
-      test: ["CMD", "nvidia-smi"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      test: >
+        /bin/sh -c '
+        ollama list >/dev/null 2>&1
+        '
+      interval: 5s
+      timeout: 5s
+      retries: 20
       start_period: 10s
 
-    networks:
-      default:
-        aliases: ["ollama"]
+  ollama-pull-cpu:
+    image: ollama/ollama:latest
+    profiles: ["cpu"]
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:3b}
+    volumes: [ollama:/root/.ollama]
+    depends_on:
+      ollama-cpu:
+        condition: service_started
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        set -eux
+        echo "Waiting for Ollama at http://ollama:11434..."
+        until ollama list >/dev/null 2>&1; do
+          sleep 1
+        done
+        if ollama list | awk 'NR>1 {print $1}' | grep -Fxq "${OLLAMA_MODEL:-llama3.2:3b}"; then
+          echo "Model already present: ${OLLAMA_MODEL:-llama3.2:3b}"
+          exit 0
+        fi
+        echo "Pulling model: ${OLLAMA_MODEL:-llama3.2:3b}"
+        ollama pull "${OLLAMA_MODEL:-llama3.2:3b}"
+        echo "Model pull completed: ${OLLAMA_MODEL:-llama3.2:3b}"
+    restart: "no"
+    networks: [appnet]
+
+  ollama-pull-gpu:
+    image: ollama/ollama:latest
+    profiles: ["gpu"]
+    depends_on:
+      ollama-gpu:
+        condition: service_started
+    networks: [appnet]
+    volumes: [ollama:/root/.ollama]
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:3b}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        set -eux
+        echo "Waiting for Ollama at http://ollama:11434..."
+        until ollama list >/dev/null 2>&1; do
+          sleep 1
+        done
+        if ollama list | awk 'NR>1 {print $1}' | grep -Fxq "${OLLAMA_MODEL:-llama3.2:3b}"; then
+          echo "Model already present: ${OLLAMA_MODEL:-llama3.2:3b}"
+          exit 0
+        fi
+        echo "Pulling model: ${OLLAMA_MODEL:-llama3.2:3b}"
+        ollama pull "${OLLAMA_MODEL:-llama3.2:3b}"
+        echo "Model pull completed: ${OLLAMA_MODEL:-llama3.2:3b}"
+    restart: "no"
 
   app:
     build:
       context: .
       dockerfile: ./docker/app.dockerfile
     env_file: .env
-    ports:
-      - "8501:8501"
-    # If you want app to optionally run without ollama, don't depend_on here.
-    # If you want it to depend when running a profile, use Option B below.
+    ports: ["8501:8501"]
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:3b}
+    depends_on:
+      ollama-cpu:
+        condition: service_healthy
+        required: false
+      ollama-gpu:
+        condition: service_healthy
+        required: false
+      ollama-pull-cpu:
+        condition: service_completed_successfully
+        required: false
+      ollama-pull-gpu:
+        condition: service_completed_successfully
+        required: false
+    networks: [appnet]
 
 volumes:
   ollama:
 
 networks:
-  default:
+  appnet:
     driver: bridge

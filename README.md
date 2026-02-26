@@ -22,7 +22,11 @@ A dockerized web app to generate short French video monologues using Llama 3.2 3
    Fill in your D‑ID API key and avatar ID (see below).
 3. **Start the app:**
    ```sh
-   docker compose up --build
+   # GPU host
+   docker compose --profile gpu up --build
+
+   # CPU-only host
+   docker compose --profile cpu up --build
    ```
    Docker Compose will automatically pull the correct Ollama image and model as needed.
 4. Open [http://localhost:8501](http://localhost:8501) in your browser.
