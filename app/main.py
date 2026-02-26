@@ -84,6 +84,24 @@ if st.session_state["script_approved"] and st.session_state["script"] and not st
         st.error(f"Erreur lors de la génération de la vidéo: {e}")
         st.session_state["video_status"] = "error"
 
+import requests
+# ...existing code...
+
 if st.session_state.get("video_url"):
     st.subheader("Vidéo générée (Generated Video)")
     st.video(st.session_state["video_url"])
+    try:
+        video_bytes = None
+        if st.session_state.get("video_url"):
+            resp = requests.get(st.session_state["video_url"], timeout=60)
+            resp.raise_for_status()
+            video_bytes = resp.content
+        if video_bytes:
+            st.download_button(
+                label="Télécharger la vidéo MP4 (Download MP4)",
+                data=video_bytes,
+                file_name="video.mp4",
+                mime="video/mp4"
+            )
+    except Exception as e:
+        st.warning(f"Impossible de télécharger la vidéo: {e}")

@@ -36,4 +36,9 @@
 	- Polls for video status and displays video when ready
 	- Shows progress indicator during polling
 
-**Next:** Enable video download in Streamlit.
+## Step 5: Enable Video Download in Streamlit
+
+- Updated `main.py` to add a download button after the video is displayed.
+- The app fetches the video bytes and allows the user to download the MP4 file directly from the Streamlit interface.
+
+**All major planned steps are now implemented.**
