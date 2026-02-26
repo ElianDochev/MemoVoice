@@ -1,7 +1,7 @@
 import os
 import requests
 
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://ollama:11434")
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://ollama:11435")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 
 class OllamaClient:
@@ -10,7 +10,7 @@ class OllamaClient:
         self.model = model
 
     def generate_script(self, system_prompt, user_prompt, timeout=60, retries=2):
-        url = f"{self.base_url}/api/chat"
+        url = f"{self.base_url}/api/generate"
         payload = {
             "model": self.model,
             "messages": [

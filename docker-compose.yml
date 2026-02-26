@@ -1,22 +1,69 @@
 services:
-  ollama:
+  ollama-cpu:
+    profiles: ["cpu"]
     build:
       context: .
-      dockerfile: ./docker/ollama.dockerfile
+      dockerfile: ./docker/ollama.cpu.dockerfile
     environment:
       OLLAMA_HOST: 0.0.0.0:11434
     ports:
       - "11435:11434"
     volumes:
       - ollama:/root/.ollama
-    command:
-      - serve
+    command: ["serve"]
+    networks:
+      default:
+        aliases: ["ollama"]
+
+  ollama-gpu:
+    profiles: ["gpu"]
+    build:
+      context: .
+      dockerfile: ./docker/ollama.gpu.dockerfile
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+    ports:
+      - "11435:11434"
+    volumes:
+      - ollama:/root/.ollama
+    command: ["serve"]
+
+    # Compose v2+ GPU support (preferred)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+    # If your setup still needs it, keep runtime; otherwise remove.
+    # runtime: nvidia
+
+    healthcheck:
+      test: ["CMD", "nvidia-smi"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+    networks:
+      default:
+        aliases: ["ollama"]
+
   app:
-    build: ./docker/app.dockerfile
+    build:
+      context: .
+      dockerfile: ./docker/app.dockerfile
     env_file: .env
-    depends_on:
-      - ollama
     ports:
       - "8501:8501"
+    # If you want app to optionally run without ollama, don't depend_on here.
+    # If you want it to depend when running a profile, use Option B below.
+
 volumes:
   ollama:
+
+networks:
+  default:
+    driver: bridge

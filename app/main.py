@@ -61,7 +61,12 @@ if st.session_state["script"]:
         st.info("Veuillez indiquer pourquoi vous souhaitez réviser le script.")
         feedback = st.text_area("Votre retour (Your feedback)", key="feedback_box")
         if st.button("Regénérer (Regenerate)") and feedback.strip():
-            revision_prompt = f"Subject: {subject}\nContext: {context}\n\nPrevious script:\n"""{st.session_state['script']}"""\n\nUser feedback (why refused):\n"""{feedback}
+            revision_prompt = (
+                f"Subject: {subject}\nContext: {context}\n\nPrevious script:\n"
+                f"""{st.session_state['script']}"""
+                f"\n\nUser feedback (why refused):\n"
+                f"""{feedback}"""
+            )
             with st.spinner("Révision du script en cours..."):
                 try:
                     revised_script = ollama.generate_script(REVISION_SYSTEM_PROMPT, revision_prompt)
