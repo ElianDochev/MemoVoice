@@ -1,4 +1,4 @@
-# LLM Script → D‑ID Video
+MemoVoice
 
 A dockerized web app to generate short French video monologues using Llama 3.2 3B (via Ollama, model: `llama3.2:3b`) and D‑ID Expressive Avatars. Users enter a subject and context, get a French script, approve or revise it, and generate a video with a realistic avatar. Everything runs locally except the D‑ID API call.
 

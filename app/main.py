@@ -3,8 +3,8 @@ from prompts import PRIMARY_SYSTEM_PROMPT, REVISION_SYSTEM_PROMPT
 from ollama_client import OllamaClient
 from did_client import DIDClient
 
-st.set_page_config(page_title="LLM Script → D‑ID Video", layout="centered")
-st.title("LLM Script → D‑ID Video")
+st.set_page_config(page_title="MemoVoice", layout="centered")
+st.title("MemoVoice")
 
 if "script" not in st.session_state:
     st.session_state["script"] = ""
