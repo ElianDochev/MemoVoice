@@ -1,10 +1,11 @@
+
 # LLM Script → D‑ID Video
 
-A dockerized web app to generate short French video monologues using Llama 3.2 (via Ollama) and D‑ID Expressive Avatars. Users enter a subject and context, get a French script, approve or revise it, and generate a video with a realistic avatar. Everything runs locally except the D‑ID API call.
+A dockerized web app to generate short French video monologues using Llama 3.2 3B (via Ollama, model: `llama3.2:3b`) and D‑ID Expressive Avatars. Users enter a subject and context, get a French script, approve or revise it, and generate a video with a realistic avatar. Everything runs locally except the D‑ID API call.
 
 ## Features
 - Enter a subject and context (French or English)
-- Llama 3.2 generates a French monologue script (≤30s)
+- Llama 3.2 3B (`llama3.2:3b`) generates a French monologue script (≤30s)
 - Approve or revise the script with feedback
 - On approval, generate a video using D‑ID V4 Expressive Avatars
 - Polls for video completion and displays it in the app
@@ -22,9 +23,9 @@ A dockerized web app to generate short French video monologues using Llama 3.2 (
    ```sh
    docker compose up --build
    ```
-4. **(First run only) Pull the Llama 3.2 model:**
+4. **(First run only) Pull the Llama 3.2 3B model:**
    ```sh
-   docker compose exec ollama ollama pull llama3.2
+   docker compose exec ollama ollama pull llama3.2:3b
    ```
 5. Open [http://localhost:8501](http://localhost:8501) in your browser.
 
@@ -34,7 +35,7 @@ Copy `.env.example` to `.env` and fill in the required values:
 ```
 # Ollama
 OLLAMA_BASE_URL=http://ollama:11434
-OLLAMA_MODEL=llama3.2
+OLLAMA_MODEL=llama3.2:3b
 
 # D-ID
 D_ID_API_KEY=your_d_id_api_key_here

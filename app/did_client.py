@@ -4,13 +4,14 @@ import time
 
 D_ID_API_KEY = os.getenv("D_ID_API_KEY")
 D_ID_BASE_URL = os.getenv("D_ID_BASE_URL", "https://api.d-id.com")
-D_ID_AVATAR_ID = os.getenv("D_ID_AVATAR_ID")
-D_ID_SENTIMENT_ID = os.getenv("D_ID_SENTIMENT_ID")
+DEFAULT_AVATAR_ID = "public_arthur_elegant@avt_ID2OaC"
+DEFAULT_SENTIMENT_ID = "snt_7S61av"
 POLL_INTERVAL = int(os.getenv("POLL_INTERVAL_SECONDS", 2))
 POLL_TIMEOUT = int(os.getenv("POLL_TIMEOUT_SECONDS", 180))
 
+
 class DIDClient:
-    def __init__(self, api_key=D_ID_API_KEY, base_url=D_ID_BASE_URL, avatar_id=D_ID_AVATAR_ID, sentiment_id=D_ID_SENTIMENT_ID):
+    def __init__(self, api_key=D_ID_API_KEY, base_url=D_ID_BASE_URL, avatar_id=DEFAULT_AVATAR_ID, sentiment_id=DEFAULT_SENTIMENT_ID):
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.avatar_id = avatar_id
@@ -20,7 +21,14 @@ class DIDClient:
     def create_video(self, script_text):
         url = f"{self.base_url}/v4/avatars/{self.avatar_id}/videos"
         payload = {
-            "script": {"type": "text", "input": script_text, "provider": {"type": "microsoft", "voice_id": "fr-FR-DeniseNeural"}},
+            "script": {
+                "type": "text",
+                "input": script_text,
+                "provider": {
+                    "type": "elevenlabs",
+                    "voice_id": "FN8ZAO0gN856TnQdex6l"
+                }
+            },
             "config": {"result_format": "mp4"}
         }
         if self.sentiment_id:

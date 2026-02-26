@@ -61,7 +61,7 @@ if st.session_state["script"]:
         st.info("Veuillez indiquer pourquoi vous souhaitez réviser le script.")
         feedback = st.text_area("Votre retour (Your feedback)", key="feedback_box")
         if st.button("Regénérer (Regenerate)") and feedback.strip():
-            revision_prompt = f"Subject: {subject}\nContext: {context}\n\nPrevious script:\n"""{st.session_state['script']}"""\n\nUser feedback (why refused):\n"""{feedback}"""
+            revision_prompt = f"Subject: {subject}\nContext: {context}\n\nPrevious script:\n"""{st.session_state['script']}"""\n\nUser feedback (why refused):\n"""{feedback}
             with st.spinner("Révision du script en cours..."):
                 try:
                     revised_script = ollama.generate_script(REVISION_SYSTEM_PROMPT, revision_prompt)
@@ -84,8 +84,8 @@ if st.session_state["script_approved"] and st.session_state["script"] and not st
         st.error(f"Erreur lors de la génération de la vidéo: {e}")
         st.session_state["video_status"] = "error"
 
+
 import requests
-# ...existing code...
 
 if st.session_state.get("video_url"):
     st.subheader("Vidéo générée (Generated Video)")

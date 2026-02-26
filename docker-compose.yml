@@ -1,17 +1,22 @@
-version: '3.8'
 services:
   ollama:
-    image: ollama/ollama
-    volumes:
-      - ollama_data:/root/.ollama
+    build:
+      context: .
+      dockerfile: ./docker/ollama.dockerfile
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
     ports:
-      - "11434:11434"
+      - "11435:11434"
+    volumes:
+      - ollama:/root/.ollama
+    command:
+      - serve
   app:
-    build: ./app
+    build: ./docker/app.dockerfile
     env_file: .env
     depends_on:
       - ollama
     ports:
       - "8501:8501"
 volumes:
-  ollama_data:
+  ollama:

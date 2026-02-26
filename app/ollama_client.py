@@ -2,7 +2,7 @@ import os
 import requests
 
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://ollama:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 
 class OllamaClient:
     def __init__(self, base_url=OLLAMA_BASE_URL, model=OLLAMA_MODEL):
