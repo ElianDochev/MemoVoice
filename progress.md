@@ -18,4 +18,13 @@
 	- Calls Ollama via the client and displays the generated French script
 - Session state is used to store and display the script.
 
-**Next:** Add approval and revision loop (approve, revise with feedback, regenerate script).
+## Step 3: Approval and Revision Loop
+
+- Updated `main.py` to add:
+	- Approve button to mark script as approved
+	- Revise button to show feedback input
+	- Regenerate button to send feedback and previous script to Ollama using the revision system prompt
+- Session state tracks approval, feedback, and previous script
+- User can iterate until satisfied, then approve to continue
+
+**Next:** Integrate D-ID video generation and polling.
