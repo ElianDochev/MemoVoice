@@ -1,3 +1,4 @@
+
 # Progress Log
 
 ## Step 1: Project Structure and Docker Setup
@@ -8,4 +9,13 @@
 - Added `docker-compose.yml` with two services: `ollama` (model server) and `app` (Streamlit app), plus a shared volume for Ollama model cache.
 - Added `app/prompts.py` with the exact system prompts for script generation and revision, as specified in the plan.
 
-**Next:** Implement the MVP: Streamlit UI to collect input and call Ollama to generate a French script.
+## Step 2: MVP - Streamlit Inputs to Ollama French Script
+
+- Implemented `ollama_client.py` to wrap Ollama API chat endpoint, using the system prompt and user input.
+- Created `main.py` with a Streamlit UI:
+	- Inputs for subject and context
+	- Button to generate script
+	- Calls Ollama via the client and displays the generated French script
+- Session state is used to store and display the script.
+
+**Next:** Add approval and revision loop (approve, revise with feedback, regenerate script).
